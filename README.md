@@ -20,7 +20,7 @@ Strata keeps a **4A architecture** next to the work: **B**usiness capabilities, 
 
 | Surface | Forge module | What a user gets |
 | :--- | :--- | :--- |
-| **4A Studio** | `jira:projectPage` | Bootstrap the architecture from Jira components, Epics, and issue history; edit nodes, dependencies, and contracts on a 4-lane canvas; simulate a change; tune guardrails and add your own; approve drift proposals; and see **release readiness**: every open Epic scored, worst first, and the nodes several Epics change at once. |
+| **4A Studio** | `jira:projectPage` | Bootstrap the architecture from Jira components, Epics, and issue history; edit nodes, dependencies, and contracts on a 4-lane canvas; simulate a change; tune guardrails and add your own; approve drift proposals; and see **release readiness**: every open Epic scored (the 25 most recently updated in a larger project), worst first, and the nodes several Epics change at once. |
 | **Governance panel** | `jira:issuePanel` | For any issue: its architecture scope, a directional blast radius, the **Ship Confidence Score (0-100)** with READY, CAUTION, BLOCKED, or UNMAPPED, the arithmetic behind it, its trajectory, every guardrail as missing, planned, or passed with its evidence in Jira, one-click fixes, bug triage, and Teamwork Graph Goals and people. |
 | **Architecture slice** | Confluence `macro` | A live slice inside PRDs and ADRs, with the open Epics changing it and their collisions; Jira issues link back to the page. |
 | **Strata 4A Architect** | `rovo:agent`, `rovo:skill`, 8 `action`s | Ask in Rovo whether an Epic can ship and what it takes, create missing evidence, link an unmapped issue, decompose an Epic, triage a bug, check a code change, or record drift. |
