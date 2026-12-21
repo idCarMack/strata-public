@@ -7,6 +7,7 @@ This repository holds Strata's public material: the [judge testing guide](JUDGE_
 
 - [Install Strata on Atlassian Cloud](https://developer.atlassian.com/console/install/3c846c28-8431-4337-b833-bc58936374f5?signature=AYABeCTAv3%2FakU6gOpaTlmF0imgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBCiuu2cuIG2HMpoReO6JPhAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMcpW8WvHJcvLxwtCAIBEIA7%2FUsFZ272hgwAkk%2BUQNyyFsupBtyorPB9MYmd0hyg7cEJfwCyZ36khYhq3n5jTGavb8XDtuG44H4JjZ0AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHaUcQs%2FaBN790WxkSSnqsGAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMW3mh5ggA51dA0dyCAgEQgDv2u%2F7R4te0C%2FmtoH4THp7vwLk372Hk5csYO%2BG%2BysKZBJiK4H7ZJBJM3KhD%2BFsqnbgHu0OlsdgPaeotyQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASzT9OE4sETC5EYzz%2FEcw38AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyxBYUSoQLy6BvLHewCARCAO%2BSXtpRx%2BkcCgzwNYHcVC2UFsmlrBmtp%2Brd8uDCcmG%2Bupcf31vMtpJwpj3NunuxNmiJ83l%2BH3q5Qq4G2AgAAAAAMAAAQAAAAAAAAAAAAAAAAADQQDN05YU3fR2HOQBLMTd%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL8woom1wXt3cy1HzJ%2BM%2BBuqE2B9OfvskB%2FfO%2FG2q5rwEp9H8ecTzu5Pqa81CFsSXD67HvGDOXfTGAXeB%2FlSC5obBo%3D&product=jira&product=confluence)
 - [Privacy Policy](PRIVACY.md) · [Terms of Service](TERMS.md)
+- **Watch**: [the 4:48 demo video](https://youtu.be/a2RjEXuxNSw), one release from "can this ship?" to Jira refusing an Epic that is not ready
 - **Try it**: [JUDGE_TESTING_GUIDE.md](JUDGE_TESTING_GUIDE.md), about 15 minutes; the core path from 40 BLOCKED to 100 READY takes under 10
 
 ## The problem
@@ -36,6 +37,13 @@ Strata keeps a **4A architecture** next to the work: **B**usiness capabilities, 
 5. **Score**: 100 minus 22 per missing blocker and 8 per missing warning; planned evidence costs half. READY reflects the configured checks and available Jira evidence. It does not verify that a test ran or a deployment succeeded.
 
 Scores and verdicts come from deterministic rules over live Jira data, never from a language model's guess. Strata runs entirely on Forge: no external backend, no egress, no API keys.
+
+## What's next
+
+- **A baseline that keeps itself true**: drift proposals that retire, rename, and merge nodes as well as add them; structure read from pull requests, deployments, and Compass rather than from what people write; proposals routed to each node's owner instead of one architect; and a baseline that has gone unconfirmed counted as a caveat, so stale architecture can never read as READY.
+- **Execution evidence**: CI/CD runs and deployments as guardrail evidence. A failed run can withhold READY; a green run alone never gives READY.
+- **Organization-wide architecture**: one architecture across Jira projects, reusing the Compass component catalog instead of duplicating it.
+- **Adaptive governance**: role lenses (architect, release manager, developer) on one verdict, and versioned governance policies instead of ad hoc score weights.
 
 ## License
 
