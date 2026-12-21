@@ -1,6 +1,8 @@
 # Judge Testing Guide
 
-This guide exercises every surface with live Jira data. The required sections take about 15 minutes, installation included, and the core path alone under 10; the optional ones (release gate, bootstrap, Confluence macro, Rovo agent) add about 9 more. The core path (steps 2 to 4) takes an Epic from **40 BLOCKED to 100 READY** using only real Jira issues, and shows that a ticket alone never makes an Epic READY: the work behind it has to be Done. Follow the steps in order; the scores quoted here assume it.
+**First run · about 15 minutes.** Install Strata in step 1 and load the six sample issues in step 2. Explore 3.1–3.4, jump to 3.8, then follow 4.1–4.7 and step 5. Keep both Epics open through step 5. Save the optional experiments in 3.5–3.7 for after the walkthrough and any MCP check.
+
+**Evaluating MCP?** After step 2, jump straight to [step 11](#11-mcp-for-coding-agents-optional) with the Failover Epic key. You can also [watch the tool calls at 3:24](https://youtu.be/a2RjEXuxNSw?t=204).
 
 **4A** is Strata's architecture model: the four TOGAF architecture domains, Business (BA), Application (AA), Data (DA), and Technology (TA). Node keys such as `AA-01` carry the layer code.
 
@@ -12,10 +14,10 @@ This guide exercises every surface with live Jira data. The required sections ta
 | The Confluence macro (step 9) | **Confluence** on the same site (optional) |
 | Rovo chat (step 10) and MCP (step 11) | A site with **Rovo enabled**, such as the Codegeist development site from `forge site provision` |
 | Teamwork Graph Goals and people | An **organization admin** to approve the `read:graph:*` scopes at install |
-| The release gate (step 4) | A **company-managed** Jira project; Jira lets apps add workflow validators only there |
+| The release gate (step 4) | A **company-managed** Jira project and a **Jira admin** to configure the workflow validator |
 | MCP (step 11) | An admin to click **Enable tools** for the app in Atlassian Administration |
 
-Strata needs no API keys, no external accounts, and no configuration beyond these steps; everything runs on Forge.
+The core Jira walkthrough runs on Forge without a separate Strata account or API key. The optional MCP check needs a client and OAuth authorization.
 
 ## 1. Install
 
@@ -44,8 +46,8 @@ On a narrow screen (for example Jira with its sidebar open on a laptop) the tool
 4. Click **Simulate change**, select **PostgreSQL Primary**, then **Run simulation**: the verdict is **CAUTION**, not BLOCKED. Upgrading the database does not need a migration story for the tables on it; it does reach the regulated capability above it. Now select **Payment-Core** instead: BLOCKED, because it has open P1 bugs and writes the schema-guarded ledger. The blast radius has a direction.
 5. Click **Add node**, add a Data node, then drag from the bottom handle of an Application node to its top handle to connect them; the new dependency opens so you can write its contract. Drag a node up or down: it snaps back into the lane of its layer.
 6. Open **Guardrails**: each rule says what evidence it reads from Jira. Switch one between BLOCKER and WARNING and back. A guardrail can also be turned off; with every guardrail off an Epic reads **100 · CAUTION**, not READY, because nothing was checked.
-7. Open **Drift proposals** and approve **"Add FX-Rate-Svc & CurrencyRate Entity from IDE Implementation"**: two nodes and three dependencies merge and the baseline moves from v1.0 to v1.1. Approving it now adds CurrencyRate, a schema-guarded table, so step 4 then needs a migration story for it as well; to see the same numbers as the video, approve it after step 5 instead.
-8. **Release readiness** (open after the demo loads, or click it): every open Epic in the project (the 25 most recently updated in a larger one) is scored with the same engine, worst first. Both demo Epics show **40 · BLOCKED** with two blockers and two warnings. Each is reasonable on its own board; the panel lists where they **collide**, schema-guarded nodes first: the resilience Epic adds reconciliation columns to **OrderLedger**, which settlement reads; both change **Payment-Core**, which has open P1 bugs; and both use **OrderMain**. Click **OrderLedger** in the collision list: the map lights the shared table and what each Epic changes, with the Payment-Core edge between them, and tags OrderLedger **Collision**. Click **Show on map** under the resilience Epic: its blast radius lights up, tagged **Blocker** where a blocker guardrail fails and **Collision** where the other Epic touches it too; hovering an Epic or a collision previews it without moving the view. Open **Who to coordinate with** under OrderLedger: it shows the Goals that work serves and the assignees to agree the release order with. The demo issues are unassigned, so it names the owner of OrderLedger instead. To see what the video shows, assign the two Epics to two people, link the same Goal to both, and press the refresh button in Release readiness.
+7. **Optional · leave FX pending for the walkthrough.** In **Drift proposals**, inspect **"Add FX-Rate-Svc & CurrencyRate Entity from IDE Implementation"**. Approving it on v1.0 adds two nodes and three dependencies. If you already approved it, Settlement needs migration stories for both OrderLedger and CurrencyRate in step 4. The video approves a different proposal later, for the new table `psp_failover_log`.
+8. **Release readiness** (open after the demo loads, or click it): the panel scores up to 25 of the most recently updated open Epics and lists the worst scores first. Both demo Epics show **40 · BLOCKED** with two blockers and two warnings. Each is reasonable on its own board; the panel lists where they **collide**, schema-guarded nodes first: the resilience Epic adds reconciliation columns to **OrderLedger**, which settlement reads; both change **Payment-Core**, which has open P1 bugs; and both use **OrderMain**. Click **OrderLedger** in the collision list: the map lights the shared table and what each Epic changes, with the Payment-Core edge between them, and tags OrderLedger **Collision**. Click **Show on map** under the resilience Epic: its blast radius lights up, tagged **Blocker** where a blocker guardrail fails and **Collision** where the other Epic touches it too; hovering an Epic or a collision previews it without moving the view. Open **Who to coordinate with** under OrderLedger: it shows the Goals that work serves and the assignees to agree the release order with. Fresh samples are unassigned, so expect the OrderLedger owner. The video uses two assignees and a shared Goal. To reproduce that view with Teamwork Graph access, assign each Epic to a different person, link both to one Goal and refresh Release readiness.
 
 ## 4. Take a real Epic from BLOCKED to READY (5 minutes)
 
@@ -59,10 +61,10 @@ On a narrow screen (for example Jira with its sidebar open on a laptop) the tool
    Under the score, **Next step** names the one thing to do first (resolve the two P1 bugs, owned by the Payments Platform Team), and a line says what the verdict rests on: links confirmed in Jira, and when open P1 bugs were last read. The score card takes the verdict's color, so 81 CAUTION is amber, not green.
 3. Click **Decompose by architecture boundaries** and review the drafts. Keep them all ticked; you can rewrite any title first (the `strata-` labels stay, so the story still counts). Then click **Create N child issues in Jira**. The stories appear under the Epic with `strata-<node>` labels. A migration story now exists for every schema-guarded entity, so the Data guardrail moves from missing to **planned** and costs half: **51 / 100**. Click **Decompose** again: the drafts are marked **Exists** and cannot be created twice.
 4. Move both demo P1 bugs to Done. The trigger refreshes node health and the recorded verdicts; reopen the panel: no blocker is missing any more, **73 / 100 CAUTION**. The same bugs held the second team's Epic back, and it moves to **62**, still **BLOCKED**: its own OrderLedger migration is not planned.
-5. Click **Request compliance sign-off** and **Create load-validation story**. Strata creates both issues under the Epic: **81 / 100**, and still **CAUTION**. Every guardrail has a ticket now, and the banner says what is left: the planned work has to be Done.
-6. Each planned check lists the issues it is waiting for. Move them to Done (the migration stories, the compliance sign-off, and the load-validation story) and reopen the panel: **100 / 100 READY**. Each check shows the Done issue that verified it, and under the score the **Trajectory** reads **40 → 51 → 73 → 77 → 81 → 100** (close them one at a time, waiting for each to be scored, and it records the steps in between too, such as 92 and 96): click **How it got here** for each step and the guardrail that moved it (planned in Jira, passed, failing, or back to planned), recorded as it happened, the trigger's steps included. Release readiness in the Studio lists the Epic as READY too (press its refresh button if Jira search has not indexed the changes yet).
+5. Click **Request compliance sign-off** and **Create load-validation story**. If you use Rovo for either action (step 10), skip that button. With both checks planned, expect **81 / 100 CAUTION**. The score rises as you complete the work.
+6. Move every issue listed under **Planned** to Done, including each required migration, the compliance sign-off and load validation. Reopen the panel to see **100 / 100 READY**. Click **How it got here** to inspect the evidence behind each change. The main milestones are **40 → 51 → 73 → 81 → 100**. As Jira processes individual updates you may also see 77, 92 or 96. Refresh **Release readiness** once Jira has indexed the changes. READY reflects the configured checks and Jira evidence. It does not verify test execution or deployment.
 7. READY for one Epic is not a safe release. Release readiness still lists **"PSP Rate-Limit Resilience & Payment-Core Failover"** at **62 · BLOCKED**, and the OrderLedger collision is still there: the two teams still have to agree which migration goes first. With the release gate below, moving that Epic to Done is refused.
-8. READY is not for keeps (optional). Move the OrderLedger migration story back to In Progress: **89 / 100 CAUTION**, a plan again. Move it out of the Epic instead: **78 / 100 BLOCKED**, and the gate refuses the Epic. A new Highest-priority Bug labeled `strata-aa-pay` blocks it too, until the bug is Done. Each time the trigger updates the verdict JQL reads, without anyone opening the Epic, and the Trajectory keeps the setback as a step of its own. Before step 5, put the story back, move the bug to Done, and check that the Epic is READY again.
+8. READY is not for keeps (optional). Move the OrderLedger migration story back to In Progress: **89 / 100 CAUTION**, a plan again. Move it out of the Epic instead: **78 / 100 BLOCKED**, and the gate refuses the Epic. A new Highest-priority Bug labeled `strata-aa-pay` blocks it too, until the bug is Done. Each time the trigger updates the verdict JQL reads, without anyone opening the Epic, and the Trajectory keeps the setback as a step of its own. Before step 5, put the migration story back under Settlement and move the story to Done. Move any test bug you created to Done as well. Confirm the open Epic is **100 READY** again.
 
 Every guardrail reads its evidence from Jira, and the Guardrails panel in the Studio says what that evidence is. The one-click fixes only create issues; nothing is hidden inside the app.
 
@@ -90,7 +92,7 @@ This path uses no demo data. It works best in a project that has a few component
 
 ## 8. Watch drift detection (1 minute)
 
-Create an issue in the project with the summary:
+Return to the payments demo project if you tried step 7. Create an issue with this summary:
 
 > Payment-Core writes FX quotes to table quote_snapshot
 
@@ -110,17 +112,17 @@ Open Rovo chat, choose **Strata 4A Architect** (click **Change agent** and searc
 
 - "Can `<EPIC-KEY>` ship?"
 - "What would it take to make `<EPIC-KEY>` READY?"
-- "Create the load validation story for `<EPIC-KEY>`." The agent reports the guardrail as planned, not passed, and says the Epic is READY once the story is Done.
+- During step 4.5, try "Create the load validation story for `<EPIC-KEY>`." Review and confirm the action. The check becomes planned. Finish the story and the other outstanding checks before expecting READY.
 - "Decompose `<EPIC-KEY>` by 4A boundaries."
 - "Triage `<BUG-KEY>`."
-- "Before I open a pull request for `<EPIC-KEY>`, check my change: it touches the table order_ledger.fx_rate and the API POST /v3/payments/settle, and adds the dependency Payment-Core -> Redis Cluster." The agent calls `check-code-change` and answers with the contracts to keep, the schema guard on OrderLedger, the dependency the baseline does not model, and, unless you approved the FX drift proposal in step 3 (FX-Rate-Svc then brings Redis Cluster into the Epic's blast radius), Redis Cluster being outside it, then offers to report the drift or link the node.
+- "Before I open a pull request for `<EPIC-KEY>`, check my change: it touches the table order_ledger.fx_rate and the API POST /v3/payments/settle, and adds the dependency Payment-Core -> Redis Cluster." Use the **Settlement** Epic here. The agent calls `check-code-change` and identifies the contracts, the OrderLedger schema guard and the missing direct dependency. Redis Cluster starts outside Settlement’s scope. Approving FX brings it into scope through CurrencyRate, but leaves the direct dependency unmodeled.
 - On an issue that Strata reports as UNMAPPED (for example a bug "Card declined twice"), click **Ask Rovo to map it** in the issue panel. It opens Rovo chat with Strata 4A Architect and the question already typed in. Strata's engine only matches words; the agent reads the architecture, proposes Payment-Core with its reasons, and links the issue with `link-issue-to-4a` after you agree. Click **Refresh score** in the panel to see the new verdict. The same button sits next to **Confirm suggested links** when the scope is only a text match.
 
 The agent answers only from action results, explains the score with its arithmetic, and asks before creating or linking anything. The same agent can run inside a Jira Automation rule (**Use Rovo agent** action), for example to comment the verdict when an Epic moves to a release status.
 
 ## 11. MCP for coding agents (optional)
 
-Connect a coding agent to Strata's tools. Allow about 10 minutes. You need a Rovo-enabled site, an admin who can enable the app's tools in Atlassian Administration, and an MCP client such as Claude Code. If the tools do not appear, step 3 below has the fix for a known Atlassian issue.
+**Setup · allow about 10 minutes.** Use the Rovo-enabled site where you loaded the six sample issues in step 2. You need an admin to enable tools and an MCP client such as Claude Code. If the tool list fails, see item 3. Without admin access, [watch the MCP check and Studio review](https://youtu.be/a2RjEXuxNSw?t=204).
 
 1. In [Atlassian Administration](https://admin.atlassian.com), open **Apps → Sites → your site → Connected apps**, choose **strata**, and on **Details** under **Tools** click **Enable tools**. It should read "Expose tools to MCP-compatible apps: Enabled".
 2. Add the server to the agent. For Claude Code:
@@ -128,11 +130,26 @@ Connect a coding agent to Strata's tools. Allow about 10 minutes. You need a Rov
    claude mcp add --transport http strata https://mcp.atlassian.com/forge/3c846c28-8431-4337-b833-bc58936374f5
    ```
    Then run `/mcp`, authenticate, and pick the site where Strata is installed. The eight Strata 4A MCP tools are listed. Other MCP clients use the same URL over HTTP with OAuth.
-3. If listing the tools fails with "not allowed to expose its tools over the external MCP endpoint", it is a known Atlassian issue with apps connected to both Jira and Confluence ([Atlassian Developer Community thread](https://community.developer.atlassian.com/t/rovo-mcp-external-endpoint-returns-not-allowed-to-expose-its-tools-when-enable-tools-is-turned-on-while-the-app-is-connected-to-jira-confluence/103670)). Click **Disable tools**, then **Enable tools** again. If it persists, disconnect Confluence under **Manage connections**, enable tools, and connect Confluence again; the tools keep working.
+3. If listing the tools fails with "not allowed to expose its tools over the external MCP endpoint", see the workaround reported for apps connected to both Jira and Confluence ([Atlassian Developer Community thread](https://community.developer.atlassian.com/t/rovo-mcp-external-endpoint-returns-not-allowed-to-expose-its-tools-when-enable-tools-is-turned-on-while-the-app-is-connected-to-jira-confluence/103670)). On a dedicated test site, the admin can try **Disable tools → Enable tools** and retry. If needed, the admin can temporarily disconnect Confluence under **Manage connections**, enable tools and reconnect Confluence. Avoid interrupting a shared site.
 
-**A two-minute check, read-only.** On the unchanged demo baseline, ask the agent: "Use the Strata MCP tools for `<FAILOVER-KEY>`. Call `get-4a-context`, then `check-code-change` with apis `POST /v3/payments/settle`, tables `order_ledger.recon_batch_id, psp_failover_log`, and dependencies `Payment-Core -> Redis Cluster`. Show the findings. Do not edit files or report drift." Replace `<FAILOVER-KEY>` with the key of "PSP Rate-Limit Resilience & Payment-Core Failover" in your project. Expect `NEEDS_REVIEW`, with OrderLedger schema-guarded, `psp_failover_log` not in the baseline, and Payment-Core → Redis Cluster not in the baseline (and, before the FX proposal is approved, Redis Cluster outside the Epic's blast radius). Nothing is written. To see the loop close, let the agent report the new table with `report-arch-drift`: it answers `RECORDED`, the proposal appears under **Drift proposals** in the Studio, and the baseline changes only when you approve it.
+**Read-only check · about 2 minutes after setup.** Use the original payments demo (v1.0). Replace `<FAILOVER-KEY>` with the Jira key of **PSP Rate-Limit Resilience & Payment-Core Failover**. Run this prompt on its own before using the full skill.
 
-Add [`skill.md`](skill.md) to the agent, and ask it to implement an issue. On any issue, the Strata panel's **Copy MCP prompt for your IDE** copies a prompt with the issue key and the same four steps. It calls `get-4a-context` with the issue key before coding and gets the issue's whole blast radius: the nodes it changes, what they depend on, and their contracts, each tagged with its role. Before it opens a pull request it calls `check-code-change` with the APIs, tables, and dependencies its diff touches, and gets back what to fix and a ready-made drift payload for anything new. It calls `report-arch-drift` afterwards; the proposal shows up in the Studio. Reporting the same change twice returns `ALREADY_QUEUED` instead of a duplicate proposal.
+```text
+Use only the two Strata MCP tools below. Pass issueKey "<FAILOVER-KEY>" to both.
+1. Call get-4a-context and show the issue scope.
+2. Call check-code-change with the same issueKey and these inputs:
+   apis: POST /v3/payments/settle
+   tables: order_ledger.recon_batch_id, psp_failover_log
+   dependencies: Payment-Core -> Redis Cluster
+Show the returned verdict and findings, then stop.
+Do not edit files, change Jira issues, link nodes or submit drift proposals.
+```
+
+**Expected on v1.0.** Look for `verdict: NEEDS_REVIEW`. OrderLedger is schema-guarded. The map lacks both the `psp_failover_log` table and the direct Payment-Core → Redis Cluster dependency. Redis stays outside the scope of **Failover** even if you approved FX. The FX proposal extends the scope of **Settlement** (step 10).
+
+**Optional · submit a proposal after the walkthrough.** To try a proposal, explicitly authorize `report-arch-drift` for the new table's `driftDraft` only. A first submission returns `RECORDED`. Check **Drift proposals** in Studio. The proposal stays pending until reviewed, and only approval adds the table to the baseline.
+
+**Full coding workflow (optional).** Add [`skill.md`](skill.md) to the agent, and ask it to implement an issue. On any issue, the Strata panel's **Copy MCP prompt for your IDE** copies a prompt with the issue key and the same four steps. It calls `get-4a-context` with the issue key before coding and gets the issue's whole blast radius: the nodes it changes, what they depend on, and their contracts, each tagged with its role. Before it opens a pull request it calls `check-code-change` with the APIs, tables, and dependencies its diff touches, and gets back what to fix and a ready-made drift payload for anything new. It calls `report-arch-drift` afterwards; the proposal shows up in the Studio. Repeating the same report returns `ALREADY_QUEUED` while pending or `ALREADY_REVIEWED` after review.
 
 ## Cleanup
 
