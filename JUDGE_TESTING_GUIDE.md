@@ -120,7 +120,7 @@ The agent answers only from action results, explains the score with its arithmet
 
 ## 11. MCP for coding agents (optional)
 
-Connect a coding agent to Strata's tools:
+Connect a coding agent to Strata's tools. Allow about 10 minutes. You need a Rovo-enabled site, an admin who can enable the app's tools in Atlassian Administration, and an MCP client such as Claude Code. If the tools do not appear, step 3 below has the fix for a known Atlassian issue.
 
 1. In [Atlassian Administration](https://admin.atlassian.com), open **Apps → Sites → your site → Connected apps**, choose **strata**, and on **Details** under **Tools** click **Enable tools**. It should read "Expose tools to MCP-compatible apps: Enabled".
 2. Add the server to the agent. For Claude Code:
