@@ -8,7 +8,7 @@ Ground every code change in the team's living 4A architecture (Business, Applica
 
 ## Connecting
 
-1. Install Strata on the Atlassian site and open **Strata 4A Studio** in the Jira project once to create its 4A baseline.
+1. Install Strata on the Atlassian site, open **Strata 4A Studio** in the Jira project, and create its 4A baseline: **Bootstrap from this Jira project**, **Load the demo scenario**, or start an empty model.
 2. A site admin opens [Atlassian Administration](https://admin.atlassian.com) > **Apps** > **Sites** > the site > **Connected apps** > **strata** > **Details**, and under **Tools** clicks **Enable tools**.
 3. Connect your agent to `https://mcp.atlassian.com/forge/3c846c28-8431-4337-b833-bc58936374f5` over HTTP with OAuth, and pick the site where Strata is installed. For Claude Code: `claude mcp add --transport http strata https://mcp.atlassian.com/forge/3c846c28-8431-4337-b833-bc58936374f5`, then `/mcp` to authenticate.
 4. The tools below appear under the server named **Strata 4A MCP**.
@@ -26,7 +26,7 @@ Ground every code change in the team's living 4A architecture (Business, Applica
 | `report-arch-drift` | CREATE | After adding a service, API, table, queue, cache, or dependency, or changing a contract. Reporting the same change twice returns `ALREADY_QUEUED` instead of a duplicate. |
 | `apply-guardrail-fix` | CREATE | When the engineer asks to clear a guardrail whose evidence is missing. Creates the child issue the rule requires (schema migration story, compliance sign-off, cross-tier load validation, or a custom guardrail's evidence) and returns the new score. The guardrail is then PLANNED; it passes when that issue is Done. |
 
-Every tool returns JSON with a `status`. When `status` is `ERROR`, show the `message` to the engineer and do not invent results. The most common error is a project without a baseline: ask the engineer to open Strata 4A Studio in that Jira project first.
+Every tool returns JSON with a `status`. When `status` is `ERROR`, show the `message` to the engineer and do not invent results. The most common error is a project without a baseline: ask the engineer to open Strata 4A Studio in that Jira project and create one first (bootstrap it from Jira, load the demo scenario, or start an empty model).
 
 ## How issues map to architecture
 
